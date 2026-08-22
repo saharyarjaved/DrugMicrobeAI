@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from src.models.hagat import HaGATModel
+
 
 # Import Auth & DB functions
 from src.auth.auth import (

@@ -425,6 +425,49 @@ export default function Home() {
 
       setPrediction(data);
 
+      // ============================================================
+      // SAVE PREDICTION HISTORY
+      // ============================================================
+
+      const token = localStorage.getItem("drugMicrobeAuthToken");
+
+      if (token) {
+        const historyResponse = await fetch(
+          `${API_URL}/history`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              drug_id: selectedDrug.id,
+              microbe_id: selectedMicrobe.id,
+              drug_name: selectedDrug.name,
+              microbe_name: selectedMicrobe.name,
+              prediction: Number(data.probability ?? 0),
+            }),
+          }
+        );
+
+        const historyData = await historyResponse.json().catch(
+          () => ({})
+        );
+
+        if (!historyResponse.ok) {
+          console.error(
+            "[History] Save failed:",
+            historyResponse.status,
+            historyData
+          );
+        } else {
+          console.log(
+            "[History] Saved:",
+            historyData.history_id
+          );
+        }
+      }
+
     } catch (err) {
       console.error(err);
 
@@ -1939,3 +1982,4 @@ export default function Home() {
     </main>
   );
 }
+
