@@ -1,11 +1,11 @@
-﻿"use client";
+"use client";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 
 const DrugMicrobeGraph = dynamic(() => import("../components/DrugMicrobeGraph"), {
   ssr: false,
 });
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://drugmicrobeai.onrender.com";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "/svc/api";
 
 type Item = {
   id: number;
