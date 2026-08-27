@@ -8,5 +8,3 @@ networkx
 python-multipart
 argon2-cffi
 PyJWT
-torch==2.13.0
-torch-geometric==2.8.0.post1
