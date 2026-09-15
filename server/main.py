@@ -1,4 +1,6 @@
 import pandas as pd
+import pandas as pd
+import pandas as pd
 import numpy as np
 import networkx as nx
 import matplotlib.pyplot as plt
@@ -161,13 +163,58 @@ def get_comparison():
         }
     }
 
+# ============================================================
+# REAL DRUG & MICROBE DATA
+# ============================================================
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+
+DRUGS_FILE = BASE_DIR / "data" / "raw" / "drugs.xlsx"
+MICROBES_FILE = BASE_DIR / "data" / "raw" / "microbes.xlsx"
+
+
+def load_drugs():
+    df = pd.read_excel(DRUGS_FILE, header=None)
+
+    return (
+        df.iloc[:, 0]
+        .dropna()
+        .astype(str)
+        .str.strip()
+        .tolist()
+    )
+
+
+def load_microbes():
+    df = pd.read_excel(MICROBES_FILE, header=None)
+
+    return (
+        df.iloc[:, 0]
+        .dropna()
+        .astype(str)
+        .str.strip()
+        .tolist()
+    )
+
+
 @app.get("/drugs")
 def get_drugs():
-    return [{"id": i, "name": f"Drug_{i}"} for i in range(20)]
+    drugs = load_drugs()
+
+    return [
+        {"id": i, "name": drug}
+        for i, drug in enumerate(drugs)
+    ]
+
 
 @app.get("/microbes")
 def get_microbes():
-    return [{"id": i, "name": f"Microbe_{i}"} for i in range(10)]
+    microbes = load_microbes()
+
+    return [
+        {"id": i, "name": microbe}
+        for i, microbe in enumerate(microbes)
+    ]
 
 @app.get("/evaluation-files")
 def evaluation_files():
@@ -178,10 +225,80 @@ def evaluation_files():
 
 @app.get("/graph")
 def get_graph():
+
+    graph_df = pd.read_csv("data/processed/cleaned_data.csv")
+
+    graph_df = graph_df.dropna(
+        subset=["Name", "Microbe"]
+    )
+
+    drugs = (
+        graph_df["Name"]
+        .astype(str)
+        .drop_duplicates()
+        .tolist()
+    )
+
+    microbes = (
+        graph_df["Microbe"]
+        .astype(str)
+        .drop_duplicates()
+        .tolist()
+    )
+
+    nodes = []
+
+    drug_to_node = {}
+    microbe_to_node = {}
+
+    for index, drug in enumerate(drugs):
+        node_id = f"drug_{index}"
+
+        drug_to_node[drug] = node_id
+
+        nodes.append({
+            "id": node_id,
+            "type": "drug",
+            "name": drug
+        })
+
+    for index, microbe in enumerate(microbes):
+        node_id = f"microbe_{index}"
+
+        microbe_to_node[microbe] = node_id
+
+        nodes.append({
+            "id": node_id,
+            "type": "microbe",
+            "name": microbe
+        })
+
+    interactions = (
+        graph_df[["Name", "Microbe"]]
+        .drop_duplicates()
+    )
+
+    links = []
+
+    for _, row in interactions.iterrows():
+        drug = str(row["Name"])
+        microbe = str(row["Microbe"])
+
+        if drug in drug_to_node and microbe in microbe_to_node:
+            links.append({
+                "source": drug_to_node[drug],
+                "target": microbe_to_node[microbe]
+            })
+
     return {
-        "nodes": [{"id": "drug_0", "type": "drug", "name": "Drug_0"}, {"id": "microbe_0", "type": "microbe", "name": "Microbe_0"}],
-        "links": [{"source": "drug_0", "target": "microbe_0"}],
-        "statistics": {"drug_nodes": 20, "microbe_nodes": 10, "total_nodes": 30, "interactions": 1}
+        "nodes": nodes,
+        "links": links,
+        "statistics": {
+            "drug_nodes": len(drugs),
+            "microbe_nodes": len(microbes),
+            "total_nodes": len(nodes),
+            "interactions": len(links)
+        }
     }
 
 @app.post("/predict")
@@ -268,3 +385,6 @@ def get_history(authorization: str | None = Header(default=None)):
         return {"success": True, "total": len(rows), "history": [dict(row) for row in rows]}
     finally:
         connection.close()
+
+
+

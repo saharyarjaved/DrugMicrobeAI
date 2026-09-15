@@ -1,0 +1,34 @@
+microbe_id,microbe_name,false_negative_count
+171,Vibrio harveyi,5
+116,Propionibacterium acnes,3
+2,Acinetobacter baumannii,3
+88,Human immunodeficiency virus,3
+58,Enteric bacteria and other eubacteria,3
+104,Micrococcus luteus,2
+106,Mycobacterium avium,2
+76,Hafnia alvei,2
+97,Kocuria rhizophila,2
+118,Proteus vulgaris,2
+168,Vibrio anguillarum,2
+147,Stenotrophomonas maltophilia,2
+1,Achromobacter xylosoxidans,1
+48,Coagulase- negative staphylococci,1
+9,Aeromonas hydrophila,1
+29,Burkholderia cepacia,1
+35,Candida dubliniensis,1
+95,Klebsiella pneumoniae,1
+94,Klebsiella planticola,1
+62,Enterobacter ludwigi,1
+66,Enterococcus gallinarum,1
+36,Candida glabrata,1
+38,Candida krusei,1
+41,Candida tropicalis,1
+105,Morganella morganii,1
+149,Streptococcus gordonii,1
+140,Staphylococcus chromogenes,1
+150,Streptococcus mitis,1
+154,Streptococcus pneumoniae,1
+157,Streptococcus salivarius,1
+156,Streptococcus pyogenes,1
+158,Streptococcus sanguinis,1
+170,Vibrio cholerae,1

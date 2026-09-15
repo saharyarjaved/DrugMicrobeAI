@@ -1,61 +1,349 @@
 import os
+import sys
+import numpy as np
+import pandas as pd
 import torch
 from torch.optim import Adam
-
-from src.data.build_gcn_graph import build_gcn_graph
-from src.data.create_training_data import create_training_dataset
-
-from src.models.gcn import GCNModel
-from src.models.link_predictor import LinkPredictor
+from sklearn.metrics import (
+    roc_auc_score,
+    average_precision_score,
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+)
 
 from src.config import (
     DEVICE,
     HIDDEN_DIM,
     OUTPUT_DIM,
     LEARNING_RATE,
-    EPOCHS
+    EPOCHS,
 )
 
+from src.utils.seed import set_seed
+
+from src.data.build_gcn_graph import build_gcn_graph
+from src.data.create_training_data import create_training_dataset
+
+from src.models.gcn import GCNModel
+from src.models.edge_decoder import EdgeDecoder
+
+
 # ============================================================
-# Device
+# Configuration
 # ============================================================
 
-print("\n" + "=" * 60)
-print("Clean GCN Training")
-print("=" * 60)
+TRAIN_CSV = "data/processed/train.csv"
+VAL_CSV = "data/processed/val.csv"
+TEST_CSV = "data/processed/test.csv"
 
-print(f"Device : {DEVICE}")
+NUM_DRUGS = 1379
+NUM_MICROBES = 175
+
+SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 42
+
+MODEL_PATH = f"saved_models/best_gcn_clean_seed_{SEED}_model.pth"
+RESULT_PATH = f"results/gcn_clean_seed_{SEED}_metrics.csv"
+
 
 # ============================================================
-# Build Graph ONLY from clean training data
+# Seed
+# ============================================================
+
+set_seed(SEED)
+
+device = DEVICE
+
+
+print("\n" + "=" * 70)
+print("GCN Research Training")
+print("=" * 70)
+print(f"Device       : {device}")
+print(f"Seed         : {SEED}")
+print(f"Drugs        : {NUM_DRUGS}")
+print(f"Microbes     : {NUM_MICROBES}")
+print(f"Train file   : {TRAIN_CSV}")
+print(f"Validation   : {VAL_CSV}")
+print(f"Test file    : {TEST_CSV}")
+print("=" * 70)
+
+
+# ============================================================
+# Load validation/test edges
+# ============================================================
+
+def load_edge_dataset(csv_path):
+    df = pd.read_csv(csv_path)
+
+    required_columns = {
+        "drug_id",
+        "microbe_id",
+        "label",
+    }
+
+    missing = required_columns - set(df.columns)
+
+    if missing:
+        raise ValueError(
+            f"{csv_path} is missing columns: {sorted(missing)}"
+        )
+
+    drug_ids = torch.tensor(
+        df["drug_id"].to_numpy(),
+        dtype=torch.long,
+        device=device,
+    )
+
+    microbe_ids = torch.tensor(
+        df["microbe_id"].to_numpy(),
+        dtype=torch.long,
+        device=device,
+    )
+
+    labels = torch.tensor(
+        df["label"].to_numpy(),
+        dtype=torch.float32,
+        device=device,
+    )
+
+    return drug_ids, microbe_ids, labels
+
+
+# ============================================================
+# Evaluate
+# ============================================================
+
+@torch.no_grad()
+def evaluate(
+    model,
+    decoder,
+    graph,
+    drug_ids,
+    microbe_ids,
+    labels,
+):
+    model.eval()
+    decoder.eval()
+
+    embeddings = model(
+        graph.x.float(),
+        graph.edge_index,
+    )
+
+    drug_embeddings = embeddings[drug_ids]
+    microbe_embeddings = embeddings[microbe_ids]
+
+    logits = decoder(
+        drug_embeddings,
+        microbe_embeddings,
+    ).squeeze(-1)
+
+    probabilities = torch.sigmoid(logits)
+
+    y_true = labels.detach().cpu().numpy()
+    y_prob = probabilities.detach().cpu().numpy()
+
+    roc_auc = roc_auc_score(
+        y_true,
+        y_prob,
+    )
+
+    pr_auc = average_precision_score(
+        y_true,
+        y_prob,
+    )
+
+    y_pred = (y_prob >= 0.5).astype(int)
+
+    accuracy = accuracy_score(
+        y_true,
+        y_pred,
+    )
+
+    precision = precision_score(
+        y_true,
+        y_pred,
+        zero_division=0,
+    )
+
+    recall = recall_score(
+        y_true,
+        y_pred,
+        zero_division=0,
+    )
+
+    f1 = f1_score(
+        y_true,
+        y_pred,
+        zero_division=0,
+    )
+
+    return {
+        "roc_auc": roc_auc,
+        "pr_auc": pr_auc,
+        "accuracy": accuracy,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "probabilities": y_prob,
+        "labels": y_true,
+    }
+
+
+# ============================================================
+# Validation threshold
+# ============================================================
+
+def find_best_threshold(y_true, y_prob):
+    best_threshold = 0.5
+    best_f1 = -1.0
+
+    for threshold in np.arange(0.05, 0.96, 0.01):
+        y_pred = (y_prob >= threshold).astype(int)
+
+        score = f1_score(
+            y_true,
+            y_pred,
+            zero_division=0,
+        )
+
+        if score > best_f1:
+            best_f1 = score
+            best_threshold = float(threshold)
+
+    return best_threshold, best_f1
+
+
+# ============================================================
+# Build GCN graph from TRAIN ONLY
 # ============================================================
 
 graph = build_gcn_graph(
-    "data/processed/clean_train.csv"
+    TRAIN_CSV,
+    num_drugs=NUM_DRUGS,
+    num_microbes=NUM_MICROBES,
 )
 
-graph = graph.to(DEVICE)
+graph = graph.to(device)
 
-print(f"Graph Nodes : {graph.num_nodes}")
 
 # ============================================================
-# Training Dataset
+# Training dataset
+# Uses fixed labels from train.csv.
 # ============================================================
 
-drug_ids, microbe_ids, labels = create_training_dataset(
-    "data/processed/clean_train.csv",
-    num_drugs=graph.num_drugs,
-    num_microbes=graph.num_microbes
+train_drug_ids, train_microbe_ids, train_labels = (
+    create_training_dataset(
+        TRAIN_CSV,
+        num_drugs=NUM_DRUGS,
+        num_microbes=NUM_MICROBES,
+    )
 )
 
-# GCN uses combined node ID space
-microbe_ids = microbe_ids + graph.num_drugs
+# Combined node space:
+# drugs:    0 ... 1378
+# microbes: 1379 ... 1553
 
-drug_ids = drug_ids.long().to(DEVICE)
-microbe_ids = microbe_ids.long().to(DEVICE)
-labels = labels.float().to(DEVICE)
+train_microbe_ids = train_microbe_ids + NUM_DRUGS
 
-print(f"Training Samples : {len(labels)}")
+train_drug_ids = train_drug_ids.long().to(device)
+train_microbe_ids = train_microbe_ids.long().to(device)
+train_labels = train_labels.float().to(device)
+
+
+# ============================================================
+# Validation
+# ============================================================
+
+val_drug_ids, val_microbe_ids, val_labels = load_edge_dataset(
+    VAL_CSV
+)
+
+val_microbe_ids = val_microbe_ids + NUM_DRUGS
+
+
+# ============================================================
+# Test
+# ============================================================
+
+test_drug_ids, test_microbe_ids, test_labels = load_edge_dataset(
+    TEST_CSV
+)
+
+test_microbe_ids = test_microbe_ids + NUM_DRUGS
+
+
+# ============================================================
+# Safety checks
+# ============================================================
+
+for name, ids, maximum in [
+    ("train drug", train_drug_ids, NUM_DRUGS),
+    ("val drug", val_drug_ids, NUM_DRUGS),
+    ("test drug", test_drug_ids, NUM_DRUGS),
+]:
+    if ids.numel() == 0:
+        raise ValueError(f"{name} IDs are empty.")
+
+    if ids.min().item() < 0 or ids.max().item() >= maximum:
+        raise ValueError(
+            f"{name} ID outside expected range."
+        )
+
+
+TOTAL_NODES = NUM_DRUGS + NUM_MICROBES
+
+for name, ids in [
+    ("train microbe", train_microbe_ids),
+    ("val microbe", val_microbe_ids),
+    ("test microbe", test_microbe_ids),
+]:
+    if ids.numel() == 0:
+        raise ValueError(f"{name} IDs are empty.")
+
+    if ids.min().item() < NUM_DRUGS or ids.max().item() >= TOTAL_NODES:
+        raise ValueError(
+            f"{name} ID outside combined graph range."
+        )
+
+
+# ============================================================
+# Dataset summary
+# ============================================================
+
+print("\n" + "=" * 70)
+print("Dataset Summary")
+print("=" * 70)
+
+print(
+    f"Train : {len(train_labels)} "
+    f"(positive={(train_labels == 1).sum().item()}, "
+    f"negative={(train_labels == 0).sum().item()})"
+)
+
+print(
+    f"Val   : {len(val_labels)} "
+    f"(positive={(val_labels == 1).sum().item()}, "
+    f"negative={(val_labels == 0).sum().item()})"
+)
+
+print(
+    f"Test  : {len(test_labels)} "
+    f"(positive={(test_labels == 1).sum().item()}, "
+    f"negative={(test_labels == 0).sum().item()})"
+)
+
+print(
+    f"Graph nodes : {graph.num_nodes}"
+)
+
+print(
+    f"Graph edges : {graph.edge_index.shape[1]}"
+)
+
+print("=" * 70)
+
 
 # ============================================================
 # Model
@@ -64,12 +352,18 @@ print(f"Training Samples : {len(labels)}")
 model = GCNModel(
     input_dim=graph.x.shape[1],
     hidden_dim=HIDDEN_DIM,
-    output_dim=OUTPUT_DIM
-).to(DEVICE)
+    output_dim=OUTPUT_DIM,
+).to(device)
 
-predictor = LinkPredictor(
+
+# ============================================================
+# SAME decoder used by HaGAT
+# ============================================================
+
+decoder = EdgeDecoder(
     OUTPUT_DIM
-).to(DEVICE)
+).to(device)
+
 
 # ============================================================
 # Optimizer
@@ -77,102 +371,335 @@ predictor = LinkPredictor(
 
 optimizer = Adam(
     list(model.parameters()) +
-    list(predictor.parameters()),
-    lr=LEARNING_RATE
+    list(decoder.parameters()),
+    lr=LEARNING_RATE,
 )
 
-criterion = torch.nn.BCELoss()
 
 # ============================================================
-# Save Folder
+# Loss
+# ============================================================
+
+criterion = torch.nn.BCEWithLogitsLoss()
+
+
+# ============================================================
+# Save folders
 # ============================================================
 
 os.makedirs(
     "saved_models",
-    exist_ok=True
+    exist_ok=True,
 )
+
+os.makedirs(
+    "results",
+    exist_ok=True,
+)
+
 
 # ============================================================
 # Training
 # ============================================================
 
-best_loss = float("inf")
+best_val_pr_auc = -float("inf")
 
-print("\n" + "=" * 60)
+
+print("\n" + "=" * 70)
 print("Training Started")
-print("=" * 60)
+print("=" * 70)
+
 
 for epoch in range(1, EPOCHS + 1):
 
     model.train()
-    predictor.train()
+    decoder.train()
 
     optimizer.zero_grad()
 
+    # --------------------------------------------------------
+    # GCN forward pass
+    # --------------------------------------------------------
+
     embeddings = model(
         graph.x.float(),
-        graph.edge_index
+        graph.edge_index,
     )
 
-    drug_embeddings = embeddings[
-        drug_ids
+    # --------------------------------------------------------
+    # Training embeddings
+    # --------------------------------------------------------
+
+    selected_drug_embeddings = embeddings[
+        train_drug_ids
     ]
 
-    microbe_embeddings = embeddings[
-        microbe_ids
+    selected_microbe_embeddings = embeddings[
+        train_microbe_ids
     ]
 
-    probabilities = predictor(
-        drug_embeddings,
-        microbe_embeddings
-    ).squeeze()
+    # --------------------------------------------------------
+    # Decoder
+    # --------------------------------------------------------
+
+    logits = decoder(
+        selected_drug_embeddings,
+        selected_microbe_embeddings,
+    ).squeeze(-1)
+
+    # --------------------------------------------------------
+    # Loss
+    # --------------------------------------------------------
 
     loss = criterion(
-        probabilities,
-        labels
+        logits,
+        train_labels,
     )
 
     loss.backward()
 
     optimizer.step()
 
-    loss_value = loss.item()
+    train_loss = loss.item()
+
+    # --------------------------------------------------------
+    # Validation
+    # --------------------------------------------------------
+
+    val_metrics = evaluate(
+        model,
+        decoder,
+        graph,
+        val_drug_ids,
+        val_microbe_ids,
+        val_labels,
+    )
 
     print(
         f"Epoch {epoch:03d} | "
-        f"Loss = {loss_value:.6f}"
+        f"Train Loss = {train_loss:.6f} | "
+        f"Val ROC-AUC = {val_metrics['roc_auc']:.4f} | "
+        f"Val PR-AUC = {val_metrics['pr_auc']:.4f} | "
+        f"Val F1 = {val_metrics['f1']:.4f}"
     )
 
-    if loss_value < best_loss:
+    # --------------------------------------------------------
+    # Best checkpoint = validation PR-AUC
+    # --------------------------------------------------------
 
-        best_loss = loss_value
+    if val_metrics["pr_auc"] > best_val_pr_auc:
+
+        best_val_pr_auc = val_metrics["pr_auc"]
 
         torch.save(
             {
                 "epoch": epoch,
-                "loss": loss_value,
+                "train_loss": train_loss,
+                "val_roc_auc": val_metrics["roc_auc"],
+                "val_pr_auc": val_metrics["pr_auc"],
+                "val_f1": val_metrics["f1"],
                 "gcn_state_dict": model.state_dict(),
-                "predictor_state_dict": predictor.state_dict()
+                "decoder_state_dict": decoder.state_dict(),
             },
-            "saved_models/best_gcn_clean_model.pth"
+            MODEL_PATH,
         )
 
-        print("Best GCN Model Saved")
+        print(
+            f"  ✓ Best checkpoint saved "
+            f"(Val PR-AUC = {best_val_pr_auc:.4f})"
+        )
+
 
 # ============================================================
-# Completed
+# Load best checkpoint
 # ============================================================
 
-print("\n" + "=" * 60)
-print("Clean GCN Training Completed")
-print("=" * 60)
+checkpoint = torch.load(
+    MODEL_PATH,
+    map_location=device,
+)
+
+model.load_state_dict(
+    checkpoint["gcn_state_dict"]
+)
+
+decoder.load_state_dict(
+    checkpoint["decoder_state_dict"]
+)
+
+
+# ============================================================
+# Final validation
+# ============================================================
+
+val_metrics = evaluate(
+    model,
+    decoder,
+    graph,
+    val_drug_ids,
+    val_microbe_ids,
+    val_labels,
+)
+
+best_threshold, val_best_f1 = find_best_threshold(
+    val_metrics["labels"],
+    val_metrics["probabilities"],
+)
+
+
+# ============================================================
+# LOCKED TEST
+# ============================================================
+
+test_metrics = evaluate(
+    model,
+    decoder,
+    graph,
+    test_drug_ids,
+    test_microbe_ids,
+    test_labels,
+)
+
+
+test_pred_optimal = (
+    test_metrics["probabilities"] >= best_threshold
+).astype(int)
+
+test_accuracy_optimal = accuracy_score(
+    test_metrics["labels"],
+    test_pred_optimal,
+)
+
+test_precision_optimal = precision_score(
+    test_metrics["labels"],
+    test_pred_optimal,
+    zero_division=0,
+)
+
+test_recall_optimal = recall_score(
+    test_metrics["labels"],
+    test_pred_optimal,
+    zero_division=0,
+)
+
+test_f1_optimal = f1_score(
+    test_metrics["labels"],
+    test_pred_optimal,
+    zero_division=0,
+)
+
+
+# ============================================================
+# Final report
+# ============================================================
+
+print("\n" + "=" * 70)
+print("FINAL GCN RESULTS")
+print("=" * 70)
 
 print(
-    f"Best Loss : {best_loss:.6f}"
+    f"Best Epoch     : {checkpoint['epoch']}"
 )
 
 print(
-    "Saved : saved_models/best_gcn_clean_model.pth"
+    f"Val ROC-AUC    : {val_metrics['roc_auc']:.4f}"
 )
 
-print("=" * 60)
+print(
+    f"Val PR-AUC     : {val_metrics['pr_auc']:.4f}"
+)
+
+print(
+    f"Val Best F1    : {val_best_f1:.4f}"
+)
+
+print(
+    f"Threshold      : {best_threshold:.2f}"
+)
+
+print("-" * 70)
+
+print(
+    f"Test ROC-AUC   : {test_metrics['roc_auc']:.4f}"
+)
+
+print(
+    f"Test PR-AUC    : {test_metrics['pr_auc']:.4f}"
+)
+
+print(
+    f"Test Accuracy  : {test_metrics['accuracy']:.4f}"
+)
+
+print(
+    f"Test Precision : {test_metrics['precision']:.4f}"
+)
+
+print(
+    f"Test Recall    : {test_metrics['recall']:.4f}"
+)
+
+print(
+    f"Test F1 @ 0.50 : {test_metrics['f1']:.4f}"
+)
+
+print(
+    f"Test F1 @ Val Threshold : {test_f1_optimal:.4f}"
+)
+
+print("=" * 70)
+
+
+# ============================================================
+# Save metrics
+# ============================================================
+
+results = pd.DataFrame(
+    [
+        {
+            "model": "GCN",
+            "best_epoch": checkpoint["epoch"],
+
+            "val_roc_auc": val_metrics["roc_auc"],
+            "val_pr_auc": val_metrics["pr_auc"],
+            "val_best_f1": val_best_f1,
+            "val_best_threshold": best_threshold,
+
+            "test_roc_auc": test_metrics["roc_auc"],
+            "test_pr_auc": test_metrics["pr_auc"],
+            "test_accuracy_0_5": test_metrics["accuracy"],
+            "test_precision_0_5": test_metrics["precision"],
+            "test_recall_0_5": test_metrics["recall"],
+            "test_f1_0_5": test_metrics["f1"],
+
+            "test_accuracy_val_threshold": test_accuracy_optimal,
+            "test_precision_val_threshold": test_precision_optimal,
+            "test_recall_val_threshold": test_recall_optimal,
+            "test_f1_val_threshold": test_f1_optimal,
+
+            "num_drugs": NUM_DRUGS,
+            "num_microbes": NUM_MICROBES,
+            "train_samples": len(train_labels),
+            "val_samples": len(val_labels),
+            "test_samples": len(test_labels),
+        }
+    ]
+)
+
+results.to_csv(
+    RESULT_PATH,
+    index=False,
+)
+
+
+print(
+    f"Metrics saved : {RESULT_PATH}"
+)
+
+print(
+    f"Model saved   : {MODEL_PATH}"
+)
+
+
+
+

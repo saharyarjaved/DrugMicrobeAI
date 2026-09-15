@@ -1,13 +1,15 @@
-﻿import os
-import sqlite3
+﻿import sqlite3
+import os
 from pathlib import Path
 
 
-# Local development vs Vercel
+# Local development
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+# Vercel/serverless environment
 if os.environ.get("VERCEL"):
     DB_PATH = Path("/tmp/auth.db")
 else:
-    BASE_DIR = Path(__file__).resolve().parents[2]
     DB_PATH = BASE_DIR / "data" / "auth.db"
 
 

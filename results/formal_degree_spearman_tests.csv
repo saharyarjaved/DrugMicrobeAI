@@ -1,0 +1,5 @@
+x,y,rho,p_value,n
+Microbe training degree,Mean prediction probability,0.9136237546974683,1.1001557635555706e-290,740
+Drug training degree,Mean prediction probability,0.3170478521213467,9.649904864198988e-19,740
+Microbe training degree,Prediction error,-0.001519634811212633,0.9670817039026228,740
+Drug training degree,Prediction error,0.11361544585605399,0.0019649598106043476,740

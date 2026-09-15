@@ -1,47 +1,66 @@
+import pandas as pd
 import torch
-
-from src.data.link_dataset import load_link_dataset
-from src.data.negative_sampling import generate_negative_edges
 
 
 def create_training_dataset(csv_path, num_drugs, num_microbes):
 
-    # --------------------
-    # Positive Samples
-    # --------------------
-    drug_ids, microbe_ids, _ = load_link_dataset(csv_path)
+    df = pd.read_csv(csv_path)
 
-    positive_labels = torch.ones(len(drug_ids))
+    required_columns = {
+        "drug_id",
+        "microbe_id",
+        "label",
+    }
 
-    # --------------------
-    # Negative Samples
-    # --------------------
-    neg_drug, neg_microbe = generate_negative_edges(
-        drug_ids,
-        microbe_ids,
-        num_drugs,
-        num_microbes
+    missing = required_columns - set(df.columns)
+
+    if missing:
+        raise ValueError(
+            f"Missing required columns: {sorted(missing)}"
+        )
+
+    drug_ids = torch.tensor(
+        df["drug_id"].to_numpy(),
+        dtype=torch.long,
     )
 
-    negative_labels = torch.zeros(len(neg_drug))
-
-    # --------------------
-    # Combine
-    # --------------------
-    all_drugs = torch.cat(
-        [drug_ids, neg_drug]
+    microbe_ids = torch.tensor(
+        df["microbe_id"].to_numpy(),
+        dtype=torch.long,
     )
 
-    all_microbes = torch.cat(
-        [microbe_ids, neg_microbe]
+    labels = torch.tensor(
+        df["label"].to_numpy(),
+        dtype=torch.float32,
     )
 
-    all_labels = torch.cat(
-        [positive_labels, negative_labels]
-    )
+    # --------------------------------------------------
+    # Validate
+    # --------------------------------------------------
+
+    if drug_ids.numel() == 0:
+        raise ValueError("Training dataset is empty.")
+
+    if drug_ids.min() < 0 or drug_ids.max() >= num_drugs:
+        raise ValueError("Drug ID outside expected range.")
+
+    if microbe_ids.min() < 0 or microbe_ids.max() >= num_microbes:
+        raise ValueError("Microbe ID outside expected range.")
+
+    unique_labels = set(labels.tolist())
+
+    if not unique_labels.issubset({0.0, 1.0}):
+        raise ValueError(
+            f"Unexpected labels found: {unique_labels}"
+        )
+
+    print("\nTraining dataset:")
+    print(f"Total samples : {len(df)}")
+    print(f"Positive      : {(labels == 1).sum().item()}")
+    print(f"Negative      : {(labels == 0).sum().item()}")
 
     return (
-        all_drugs,
-        all_microbes,
-        all_labels
+        drug_ids,
+        microbe_ids,
+        labels,
     )

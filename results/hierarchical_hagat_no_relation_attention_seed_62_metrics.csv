@@ -1,0 +1,2 @@
+seed,best_epoch,val_pr_auc,val_selected_threshold,test_roc_auc,test_pr_auc,test_accuracy,test_precision,test_recall,test_f1_0.50,test_f1_val_threshold,trainable_parameters_model,trainable_parameters_total
+62,41,0.9252592367735833,0.4800000000000001,0.944682249817385,0.9348468276936005,0.8770270270270271,0.876010781671159,0.8783783783783784,0.8771929824561403,0.876010781671159,2588160,2612993

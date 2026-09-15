@@ -2,18 +2,16 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DrugMicrobe AI",
+  title: "DrugMicrobeAI — Research Interface",
   description:
-    "AI-powered Drug-Microbe Interaction Prediction using HaGAT",
-};
-
-type LayoutProps = {
-  children: React.ReactNode;
+    "Research interface for drug–microbe interaction prediction using heterogeneous graph neural networks.",
 };
 
 export default function RootLayout({
   children,
-}: LayoutProps) {
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
       <body>{children}</body>

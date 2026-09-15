@@ -1,0 +1,9 @@
+analysis,outcome,predictor,odds_ratio,or_low_95,or_high_95,p_value
+Full log1p degree,false_negative,log_microbe_degree,0.0728,0.0337,0.1572,0.0
+Full log1p degree,false_negative,log_drug_degree,0.1886,0.0463,0.7687,0.01996836
+Exclude top 1% both,false_negative,log_microbe_degree,0.0734,0.034,0.1585,0.0
+Exclude top 1% both,false_negative,log_drug_degree,0.1936,0.0465,0.8058,0.02402581
+Full log1p degree,false_positive,log_microbe_degree,13.415,5.7196,31.464,0.0
+Full log1p degree,false_positive,log_drug_degree,19.7965,3.3625,116.5503,0.00096457
+Exclude top 1% both,false_positive,log_microbe_degree,13.2971,5.6632,31.2213,0.0
+Exclude top 1% both,false_positive,log_drug_degree,19.004,3.0734,117.5099,0.00153572

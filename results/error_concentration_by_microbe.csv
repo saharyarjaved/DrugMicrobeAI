@@ -1,0 +1,53 @@
+microbe_id,microbe_name,total_errors,false_negatives,false_positives,mean_probability,mean_seed_std
+171,Vibrio harveyi,7,5,2,0.5322544828571428,0.08601456014285715
+147,Stenotrophomonas maltophilia,4,2,2,0.45923583,0.156188195
+121,Pseudomonas aeruginosa,4,0,4,0.7844369250000001,0.2515275125
+2,Acinetobacter baumannii,3,3,0,0.35656012666666664,0.14809143733333333
+58,Enteric bacteria and other eubacteria,3,3,0,0.3590449466666667,0.16510170333333332
+88,Human immunodeficiency virus,3,3,0,0.32417988999999997,0.16430912
+116,Propionibacterium acnes,3,3,0,0.38087487,0.12424440799999999
+76,Hafnia alvei,2,2,0,0.35043391,0.142617785
+97,Kocuria rhizophila,2,2,0,0.33509812,0.191677705
+104,Micrococcus luteus,2,2,0,0.42016084,0.1235305975
+106,Mycobacterium avium,2,2,0,0.244124245,0.23231149
+118,Proteus vulgaris,2,2,0,0.36450105,0.14492291499999999
+168,Vibrio anguillarum,2,2,0,0.39851418,0.09497438
+21,Bacillus subtilis,2,0,2,0.6432636,0.14152269
+31,Burkholderia pseudomallei,2,0,2,0.63924408,0.14091189999999998
+34,Candida albicans,2,0,2,0.771695,0.242121235
+89,Human immunodeficiency virus 1,2,0,2,0.718738215,0.19776053999999998
+1,Achromobacter xylosoxidans,1,1,0,0.36893603,0.1322305
+9,Aeromonas hydrophila,1,1,0,0.2845521,0.20521672
+29,Burkholderia cepacia,1,1,0,0.23025104,0.2475815
+35,Candida dubliniensis,1,1,0,0.31847936,0.17067505
+36,Candida glabrata,1,1,0,0.24610892,0.23349942
+38,Candida krusei,1,1,0,0.38993198,0.11718444
+41,Candida tropicalis,1,1,0,0.28745097,0.19951506
+48,Coagulase- negative staphylococci,1,1,0,0.40926132,0.14368817
+62,Enterobacter ludwigi,1,1,0,0.39654464,0.15833877
+66,Enterococcus gallinarum,1,1,0,0.27347493,0.21057014
+94,Klebsiella planticola,1,1,0,0.24185045,0.2366013
+95,Klebsiella pneumoniae,1,1,0,0.3069298,0.18880531
+105,Morganella morganii,1,1,0,0.3161643,0.1706692
+140,Staphylococcus chromogenes,1,1,0,0.34310174,0.17221007
+149,Streptococcus gordonii,1,1,0,0.22438839,0.24908507
+150,Streptococcus mitis,1,1,0,0.35506755,0.14978309
+154,Streptococcus pneumoniae,1,1,0,0.43002194,0.08993187
+156,Streptococcus pyogenes,1,1,0,0.45791763,0.14156269
+157,Streptococcus salivarius,1,1,0,0.3470312,0.15225442
+158,Streptococcus sanguinis,1,1,0,0.33199027,0.17127618
+170,Vibrio cholerae,1,1,0,0.30963162,0.183483
+64,Enterococcus faecalis,1,0,1,0.5920663,0.11434408
+65,Enterococcus faecium,1,0,1,0.5532831,0.08451498
+67,Escherichia coli,1,0,1,0.7715513,0.2427351
+84,Human herpesvirus 1,1,0,1,0.56243956,0.15616335
+109,Mycobacterium tuberculosis,1,0,1,0.52020085,0.058505096
+113,Pichia anomala,1,0,1,0.53185856,0.10251005
+114,Plasmodium falciparum,1,0,1,0.5863489,0.13098611
+117,Proteus mirabilis,1,0,1,0.5742932,0.13470632
+129,Salmonella enterica,1,0,1,0.5462589,0.061800882
+137,Staphylococcus aureus,1,0,1,0.780069,0.24914096
+142,Staphylococcus epidermidis,1,0,1,0.76468366,0.23762986
+159,Streptococcus sanguis,1,0,1,0.62632257,0.11807776
+164,Thermus thermophilus,1,0,1,0.5418944,0.15352397
+169,Vibrio campbellii,1,0,1,0.5282508,0.05936164

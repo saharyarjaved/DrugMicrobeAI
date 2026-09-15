@@ -1,0 +1,51 @@
+drug_id,drug_name,microbe_id,microbe_name,true_label,prob_mean,prob_std,prediction_consistency,error_type
+443,Apigenin,171,Vibrio harveyi,1,0.49995416,0.037455466,0.6,false_negative
+1194,Sinensetin,171,Vibrio harveyi,1,0.49900955,0.03696336,0.6,false_negative
+140,1-{2-[(E)-2-(4-hydroxy-3-methoxyphenyl)ethenyl]-4-phenylquinolin-3-yl}ethan-1-one,104,Micrococcus luteus,1,0.48351628,0.104818195,0.6,false_negative
+708,Erythromycin,116,Propionibacterium acnes,1,0.48054868,0.057684004,0.6,false_negative
+1288,Ursolic acid,171,Vibrio harveyi,1,0.47934628,0.047528915,0.6,false_negative
+977,N-Acetylcysteine,156,Streptococcus pyogenes,1,0.45791763,0.14156269,0.6,false_negative
+1023,Norspermidine,2,Acinetobacter baumannii,1,0.45131096,0.062266562,0.6,false_negative
+147,11(R)-hydroxy-12(20)-en-knightal,171,Vibrio harveyi,1,0.44663733,0.05536736,0.8,false_negative
+1187,Silver nitrate,97,Kocuria rhizophila,1,0.43069,0.14408898,0.8,false_negative
+930,Meticillin,154,Streptococcus pneumoniae,1,0.43002194,0.08993187,0.8,false_negative
+5,"(1R,2S,7R,3E,11E)-2,18-diacetoxycembra-3,8(19),11,15(17)-tetraen-7-ol",171,Vibrio harveyi,1,0.42007646,0.08047787,0.8,false_negative
+430,Amikacin,118,Proteus vulgaris,1,0.415517,0.120307,1.0,false_negative
+977,N-Acetylcysteine,48,Coagulase- negative staphylococci,1,0.40926132,0.14368817,0.8,false_negative
+353,4-dimethyl-amino-cinnamaldehyde,168,Vibrio anguillarum,1,0.39860004,0.09488919,1.0,false_negative
+357,4-methoxy-cinnamaldehyde,168,Vibrio anguillarum,1,0.39842832,0.09505957,1.0,false_negative
+705,Epigallocatechin Gallate,62,Enterobacter ludwigi,1,0.39654464,0.15833877,0.8,false_negative
+936,Minocycline,116,Propionibacterium acnes,1,0.39317083,0.09864156,0.8,false_negative
+1032,OSIP108,38,Candida krusei,1,0.38993198,0.11718444,1.0,false_negative
+506,C4-HSL,76,Hafnia alvei,1,0.3740521,0.12796448,1.0,false_negative
+1061,Patulin,1,Achromobacter xylosoxidans,1,0.36893603,0.1322305,0.8,false_negative
+1007,Neomycin,58,Enteric bacteria and other eubacteria,1,0.36310577,0.16357782,0.8,false_negative
+599,Clomocycline,58,Enteric bacteria and other eubacteria,1,0.36101395,0.16527049,0.8,false_negative
+387,"6-(4-chlorophenyl)-1,3-dimethyl-5-[3-(4-methylphenyl)-1-phenyl-1H-pyrazol-4-yl]-1H,2H,3H,4H,5H,6H-pyrimido[4,5-d][1,3]diazine-2,4-dione",104,Micrococcus luteus,1,0.3568054,0.142243,0.8,false_negative
+758,G H12,150,Streptococcus mitis,1,0.35506755,0.14978309,0.8,false_negative
+1259,Tigecycline,58,Enteric bacteria and other eubacteria,1,0.35301512,0.1664568,0.8,false_negative
+758,G H12,157,Streptococcus salivarius,1,0.3470312,0.15225442,1.0,false_negative
+788,Hamamelitannin,140,Staphylococcus chromogenes,1,0.34310174,0.17221007,1.0,false_negative
+207,"2-(4-methoxyphenyl)-N-(3-{[2-(4-methoxyphenyl)ethyl]imino}-1,4-dihydro-2-quinox alinylidene)ethanamine",158,Streptococcus sanguinis,1,0.33199027,0.17127618,0.8,false_negative
+1099,Polyethyleneimine,2,Acinetobacter baumannii,1,0.3289146,0.18050078,1.0,false_negative
+167,2(5H)-furanone,76,Hafnia alvei,1,0.32681572,0.15727109,1.0,false_negative
+1149,Ritonavir,88,Human immunodeficiency virus,1,0.3253002,0.16339077,0.8,false_negative
+899,Lopinavir,88,Human immunodeficiency virus,1,0.3243992,0.16427422,0.8,false_negative
+818,Indinavir,88,Human immunodeficiency virus,1,0.32284027,0.16526237,0.8,false_negative
+1268,Toremifene,35,Candida dubliniensis,1,0.31847936,0.17067505,1.0,false_negative
+559,Ceftazidime,105,Morganella morganii,1,0.3161643,0.1706692,1.0,false_negative
+1284,Undecanoic acid,118,Proteus vulgaris,1,0.3134851,0.16953883,1.0,false_negative
+1181,Shikonin,147,Stenotrophomonas maltophilia,1,0.31327975,0.18323767,1.0,false_negative
+1140,Rhein,147,Stenotrophomonas maltophilia,1,0.31276003,0.18365684,1.0,false_negative
+779,Glycomonoterpenes (G-citral),170,Vibrio cholerae,1,0.30963162,0.183483,0.8,false_negative
+1055,Pa-MAP,95,Klebsiella pneumoniae,1,0.3069298,0.18880531,1.0,false_negative
+88,"(E)-1-[6-[(3-acetyl-2,4,6-trihydroxy-5-methylphenyl)methyl]-5,7-dihydroxy-2,2-dimethyl-2H-1-benzopyran-8-yl]-3-phenyl-2-propen-1-one",2,Acinetobacter baumannii,1,0.28945482,0.20150697,1.0,false_negative
+1345,dF21-10K,41,Candida tropicalis,1,0.28745097,0.19951506,1.0,false_negative
+1076,Peppermint oil,9,Aeromonas hydrophila,1,0.2845521,0.20521672,1.0,false_negative
+276,3-(pyridin-3-yl)-5-(3-ethoxy-4-hydroxybenzylidene)-2-thioxothiazolidin-4-one,66,Enterococcus gallinarum,1,0.27347493,0.21057014,0.8,false_negative
+1098,Pleurocidin,116,Propionibacterium acnes,1,0.2689051,0.21640766,1.0,false_negative
+456,Azithromycin,106,Mycobacterium avium,1,0.2667207,0.21237458,1.0,false_negative
+1280,Tyrosol,36,Candida glabrata,1,0.24610892,0.23349942,1.0,false_negative
+143,1-{4-phenyl-2-[(E)-2-[4-(trifluoromethoxy)phenyl]ethenyl]quinolin-3-yl}ethan-1-one,94,Klebsiella planticola,1,0.24185045,0.2366013,1.0,false_negative
+525,Carboxymethyl chitosan,97,Kocuria rhizophila,1,0.23950624,0.23926643,1.0,false_negative
+525,Carboxymethyl chitosan,29,Burkholderia cepacia,1,0.23025104,0.2475815,1.0,false_negative
