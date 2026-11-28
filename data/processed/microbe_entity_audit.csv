@@ -1,0 +1,13 @@
+Microbe_ID,Original_Name,Entity_Class,Taxonomic_Level,Normalization_Status,Canonical_Name,Keep_In_Main_Benchmark,Reason
+1,Staphylococcus aureus,Bacterium,Species,Verified_name,Staphylococcus aureus,YES,Canonical high-degree entity
+48,Staphlococcus aureus,Bacterium,Species,Probable_typo,Staphylococcus aureus,YES,Single source record and spelling variant
+5,Streptococcus sanguis,Bacterium,Species,Needs_verification,Streptococcus sanguinis,YES,Historical/variant naming requires source verification
+23,Streptococcus sanguinis,Bacterium,Species,Reference_form,Streptococcus sanguinis,YES,Current reference form candidate
+7,Staphylococcus epidermidis,Bacterium,Species,Reference_form,Staphylococcus epidermidis,YES,Canonical entity
+10,Staphylococcus epidermis,Bacterium,Species,Probable_spelling_variant,Staphylococcus epidermidis,YES,Source literature contains variant spelling
+39,Human immunodeficiency virus 1,Virus,Species_or_virus_taxon,Keep_separate,Human immunodeficiency virus 1,YES,HIV-1 is specific entity
+61,Human immunodeficiency virus,Virus,Unspecified_or_generic,Keep_separate,Human immunodeficiency virus,YES,Generic HIV should not be collapsed into HIV-1
+59,Streptococcus pneumoniae,Bacterium,Species,Reference_form,Streptococcus pneumoniae,YES,Species-level entity
+69,Streptococcus pneumoniae serotype 4,Bacterium,Serotype,Keep_separate,Streptococcus pneumoniae serotype 4,YES,Serotype-level resolution should be preserved
+106,Hepatitis C Virus,Virus,Species_or_virus_taxon,Case_variant,Hepatitis C virus,YES,Case-only naming difference
+157,Hepatitis C virus,Virus,Species_or_virus_taxon,Reference_form,Hepatitis C virus,YES,Case-normalized reference form

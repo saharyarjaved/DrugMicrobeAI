@@ -1,0 +1,31 @@
+﻿# DrugMicrobeAI — Research Environment
+# Python 3.12
+
+# Core numerical/data
+numpy
+pandas
+scipy
+scikit-learn
+
+# Deep learning
+torch
+
+# Graph learning
+torch-geometric
+
+# Statistical analysis
+statsmodels
+
+# Visualization
+matplotlib
+networkx
+
+# Backend / inference
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+
+# Authentication / utility dependencies used by project
+argon2-cffi
+PyJWT

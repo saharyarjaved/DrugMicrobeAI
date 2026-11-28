@@ -33,9 +33,9 @@ DROPOUT = 0.2
 LR = 0.001
 WEIGHT_DECAY = 1e-5
 
-TRAIN_PATH = "data/processed/train.csv"
-VAL_PATH = "data/processed/val.csv"
-TEST_PATH = "data/processed/test.csv"
+TRAIN_PATH = os.environ.get("DM_TRAIN_PATH", "data/processed/train.csv")
+VAL_PATH = os.environ.get("DM_VAL_PATH", "data/processed/val.csv")
+TEST_PATH = os.environ.get("DM_TEST_PATH", "data/processed/test.csv")
 
 RESULT_PATH = (
     f"results/hierarchical_hagat_no_second_mp_seed_{SEED}_metrics.csv"

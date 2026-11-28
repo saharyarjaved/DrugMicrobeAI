@@ -34,21 +34,32 @@ from src.models.edge_decoder import EdgeDecoder
 # Configuration
 # ============================================================
 
-TRAIN_CSV = "data/processed/train.csv"
-VAL_CSV = "data/processed/val.csv"
-TEST_CSV = "data/processed/test.csv"
+TRAIN_CSV = os.environ.get(
+    "DM_TRAIN_PATH",
+    "data/processed/train.csv"
+)
+VAL_CSV = os.environ.get(
+    "DM_VAL_PATH",
+    "data/processed/val.csv"
+)
+TEST_CSV = os.environ.get(
+    "DM_TEST_PATH",
+    "data/processed/test.csv"
+)
 
 NUM_DRUGS = 1379
 NUM_MICROBES = 175
 
 SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 42
 
-MODEL_PATH = (
+MODEL_PATH = os.environ.get(
+    "DM_MODEL_PATH",
     f"saved_models/"
     f"best_hierarchical_hagat_clean_seed_{SEED}_model.pth"
 )
 
-RESULT_PATH = (
+RESULT_PATH = os.environ.get(
+    "DM_RESULT_PATH",
     f"results/"
     f"hierarchical_hagat_clean_seed_{SEED}_metrics.csv"
 )
